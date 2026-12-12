@@ -2,6 +2,10 @@
 
 Draft for discussion · v0.1
 
+## Implementation status
+
+The [native example](examples/transcribe/README.md) exercises local WAV and PCM inference, optional detection, sample marks, structured token output and opt-in Parakeet hints. Sendpoint still has its own implementation. The live session, migration and broader performance checks below remain planned.
+
 ## First consumer contract
 
 An independent command-line program should be able to transcribe a local WAV file, supply optional vocabulary, inspect timed results and score them without importing Sendpoint, opening a microphone or loading a UI. A live session should feed the same recognition and rendering path. Once the requested models are installed, transcription works offline.

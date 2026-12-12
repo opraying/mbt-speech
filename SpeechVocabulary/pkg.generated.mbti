@@ -7,6 +7,11 @@ pub fn select(ArrayView[String], String, limit? : Int32) -> Array[String]
 // Errors
 
 // Types and methods
+pub struct ParakeetPieces {
+  // private fields
+}
+pub fn ParakeetPieces::encode(Self, String) -> String?
+pub fn ParakeetPieces::from_table(String) -> Self
 
 // Type aliases
 

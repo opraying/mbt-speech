@@ -1,0 +1,16 @@
+import {
+  "opraying/speech/SpeechCore" @core,
+  "opraying/speech/SpeechVocabulary" @vocab,
+  "moonbitlang/core/encoding/utf8",
+  "opraying/speech/SpeechDetection" @detect,
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "engine.c" ],
+)
+
+import {
+  "moonbitlang/core/env",
+} for "test"

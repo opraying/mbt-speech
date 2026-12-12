@@ -1,0 +1,5 @@
+import {
+  "opraying/speech/SpeechDetection" @detect,
+}
+
+supported_targets = "native+js"

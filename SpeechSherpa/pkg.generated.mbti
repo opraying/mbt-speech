@@ -1,0 +1,42 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/speech/SpeechSherpa"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/speech/SpeechCore",
+  "opraying/speech/SpeechDetection",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Engine {
+  // private fields
+}
+pub fn Engine::close(Self) -> Unit
+pub fn Engine::open(library~ : String, model~ : String, policy~ : @SpeechDetection.ChunkPolicy, vad? : String, boost? : Double) -> Result[Self, Failure]
+pub fn Engine::transcribe(Self, FixedArray[Float], marks? : ArrayView[Int32], hints? : ArrayView[String]) -> Result[@SpeechCore.Transcript, Failure]
+pub fn Engine::transcribe_wav(Self, String, marks? : ArrayView[Int32], hints? : ArrayView[String]) -> Result[@SpeechCore.Transcript, Failure]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Failure {
+  LibraryUnavailable
+  VersionMismatch
+  ModelUnavailable
+  DetectorUnavailable
+  Closed
+  InvalidPath
+  InvalidWave
+  InvalidSamples
+  DetectionFailed
+  DecodeFailed
+  UnsupportedHints
+}
+
+type Handle
+
+// Type aliases
+
+// Traits

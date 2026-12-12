@@ -1,0 +1,44 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/speech/SpeechCore"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/speech/SpeechDetection",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct Part {
+  span : @SpeechDetection.Span
+  segments : Array[Segment]
+}
+pub fn Part::text(Self) -> String
+
+#derive(@debug.Debug)
+pub(all) struct Segment {
+  span : @SpeechDetection.Span
+  raw : String
+  tokens : Array[Token]
+}
+
+#derive(@debug.Debug)
+pub(all) struct Token {
+  piece : String
+  start_seconds : Double?
+}
+
+#derive(@debug.Debug)
+pub(all) struct Transcript {
+  gate : @SpeechDetection.Gate
+  speech : Array[@SpeechDetection.Span]?
+  parts : Array[Part]
+}
+pub fn Transcript::heard(Self) -> Bool?
+
+// Type aliases
+
+// Traits

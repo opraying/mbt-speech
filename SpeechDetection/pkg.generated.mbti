@@ -1,7 +1,15 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "opraying/speech/SpeechDetection"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
+pub fn level_gate(ArrayView[Float]) -> Gate
+
+pub fn plan(Int32, Gate, ArrayView[Span]?, ArrayView[Int32], ChunkPolicy) -> Array[Part]?
+
 pub fn release_tail_frames(ArrayView[Double], press~ : Int32, release~ : Int32, waited_ms~ : Int32) -> Int32?
 
 pub let voice_frame_ms : Int32
@@ -11,6 +19,30 @@ pub let voice_frame_samples : Int32
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ChunkPolicy {
+  Parakeet
+  Qwen3
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Gate {
+  Silent
+  Relative
+  Loud
+}
+
+#derive(@debug.Debug)
+pub struct Part {
+  span : Span
+  chunks : Array[Span]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Span {
+  start : Int32
+  end : Int32
+}
 
 // Type aliases
 
