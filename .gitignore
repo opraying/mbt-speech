@@ -12,3 +12,4 @@ private/
 recordings/
 *.local.json
 *.local.jsonl
+__pycache__/

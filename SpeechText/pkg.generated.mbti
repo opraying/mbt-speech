@@ -10,6 +10,8 @@ pub fn remove_fillers(String) -> String
 
 pub fn render(String, Profile, heard? : Bool, english? : Bool, strip_fillers? : Bool, replacements? : FixedArray[(String, String)]) -> String
 
+pub fn safe_surface_edit(String, String) -> Bool
+
 // Errors
 
 // Types and methods
