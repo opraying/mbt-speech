@@ -1,0 +1,14 @@
+_build/
+target/
+.mooncakes/
+.DS_Store
+*.wav
+*.pcm
+*.m4a
+*.mp3
+*.flac
+*.aiff
+private/
+recordings/
+*.local.json
+*.local.jsonl

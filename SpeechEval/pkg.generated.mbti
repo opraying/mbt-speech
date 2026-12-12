@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/speech/SpeechEval"
+
+// Values
+pub fn score(ArrayView[String], ArrayView[String]) -> Score
+
+// Errors
+
+// Types and methods
+pub struct Score {
+  reference_words : Int32
+  errors : Int32
+}
+pub fn Score::combine(Self, Self) -> Self
+pub fn Score::wer(Self) -> Double?
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/speech/SpeechDetection"
+
+// Values
+pub fn release_tail_frames(ArrayView[Double], press~ : Int32, release~ : Int32, waited_ms~ : Int32) -> Int32?
+
+pub let voice_frame_ms : Int32
+
+pub let voice_frame_samples : Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

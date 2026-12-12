@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/speech/SpeechText"
+
+// Values
+pub fn apply_replacements(String, FixedArray[(String, String)]) -> String
+
+pub fn english_casing(String) -> String
+
+pub fn remove_fillers(String) -> String
+
+pub fn render(String, Profile, heard? : Bool, english? : Bool, strip_fillers? : Bool, replacements? : FixedArray[(String, String)]) -> String
+
+// Errors
+
+// Types and methods
+pub(all) enum Profile {
+  Verbatim
+  Dictation
+}
+
+// Type aliases
+
+// Traits
