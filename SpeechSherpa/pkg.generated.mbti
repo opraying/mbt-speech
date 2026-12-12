@@ -8,6 +8,7 @@ import {
 }
 
 // Values
+pub fn available(String) -> Bool
 
 // Errors
 
@@ -36,6 +37,23 @@ pub(all) enum Failure {
 }
 
 type Handle
+
+type Owner
+
+pub(all) enum Update {
+  Ready
+  Final(@SpeechCore.Transcript)
+  Failed(Failure)
+}
+
+pub struct Worker {
+  // private fields
+}
+pub fn Worker::cancel(Self) -> Unit
+pub fn Worker::open(library~ : String, model~ : String, policy~ : @SpeechDetection.ChunkPolicy, vad? : String) -> Self
+pub fn Worker::pending(Self) -> Bool
+pub fn Worker::poll(Self) -> Update?
+pub fn Worker::submit(Self, FixedArray[Float], marks? : ArrayView[Int32]) -> Unit
 
 // Type aliases
 

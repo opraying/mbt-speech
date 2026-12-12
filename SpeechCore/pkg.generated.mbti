@@ -39,6 +39,16 @@ pub(all) struct Transcript {
 }
 pub fn Transcript::heard(Self) -> Bool?
 
+#derive(Eq, @debug.Debug)
+pub(all) enum VoiceModel {
+  ParakeetEn
+  Qwen3
+}
+pub fn VoiceModel::archive(Self) -> String
+pub fn VoiceModel::id(Self) -> String
+pub fn VoiceModel::parse(String) -> Self?
+pub fn VoiceModel::policy(Self) -> @SpeechDetection.ChunkPolicy
+
 // Type aliases
 
 // Traits

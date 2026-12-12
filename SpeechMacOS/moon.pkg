@@ -1,0 +1,22 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/encoding/utf8",
+  "opraying/speech/SpeechCore" @core,
+  "opraying/speech/SpeechDetection" @detect,
+  "opraying/speech/SpeechSherpa" @asr,
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "capture.m", "models.m" ],
+  link: {
+    "native": {
+      "cc-link-flags": "-framework AVFoundation -framework Foundation -framework AudioToolbox -framework CoreAudio",
+    },
+  },
+)
+
+import {
+  "moonbitlang/core/env",
+} for "test"

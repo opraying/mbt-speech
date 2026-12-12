@@ -1,4 +1,5 @@
-// One handle per engine. Only the synchronous caller touches its streams.
+// Only one caller touches an engine at a time. Worker threads own plain C
+// storage.
 #include "include/sherpa.h"
 #include <dlfcn.h>
 #include <moonbit.h>
@@ -41,13 +42,13 @@ void speech_close(void *raw) {
 
 int32_t speech_status(Engine *e) { return e->error; }
 
-Engine *speech_open(const char *lib, const char *folder, const char *vad,
-                    int32_t qwen, double boost) {
-  Engine *e = moonbit_make_external_object(speech_close, sizeof(Engine));
+static Engine *initialize(Engine *e, const char *lib, const char *folder,
+                          const char *vad, int32_t qwen, double boost) {
   memset(e, 0, sizeof(*e));
   e->error = 1;
   char path[4096];
-  if (strlen(lib) > sizeof(path) - 64 || strlen(folder) > sizeof(path) - 64)
+  if (strlen(lib) > sizeof(path) - 64 ||
+      (folder && strlen(folder) > sizeof(path) - 64))
     return e;
 #ifdef __APPLE__
   snprintf(path, sizeof(path), "%s/libonnxruntime.dylib", lib);
@@ -69,6 +70,10 @@ Engine *speech_open(const char *lib, const char *folder, const char *vad,
   if (strcmp(e->GetVersionStr(), "2.0.4"))
     return e;
 
+  if (!folder) {
+    e->error = 0;
+    return e;
+  }
   e->error = 3;
   SherpaOnnxOfflineRecognizerConfig c = {0};
   c.feat_config.sample_rate = 16000;
@@ -125,6 +130,12 @@ Engine *speech_open(const char *lib, const char *folder, const char *vad,
   return e;
 }
 
+Engine *speech_open(const char *lib, const char *folder, const char *vad,
+                    int32_t qwen, double boost) {
+  return initialize(moonbit_make_external_object(speech_close, sizeof(Engine)),
+                    lib, folder, vad, qwen, boost);
+}
+
 float *speech_wave(Engine *e, const char *path) {
   const SherpaOnnxWave *w = e->ReadWave(path);
   int n =
@@ -137,8 +148,8 @@ float *speech_wave(Engine *e, const char *path) {
   return pcm;
 }
 
-int32_t *speech_detect(Engine *e, float *pcm) {
-  int n = Moonbit_array_length(pcm), used = 0, cap = 0;
+static int scan(Engine *e, float *pcm, int n, int32_t **result) {
+  int used = 0, cap = 0;
   int32_t *spans = NULL;
   e->VoiceActivityDetectorReset(e->vad);
   // Drain as we feed so long takes never wrap Silero's circular buffer.
@@ -174,21 +185,33 @@ int32_t *speech_detect(Engine *e, float *pcm) {
     if (done)
       break;
   }
+  *result = spans;
+  return used;
+fail:
+  free(spans);
+  return -1;
+}
+
+static int32_t *copy_spans(int32_t *spans, int used) {
+  if (used < 0)
+    return moonbit_make_int32_array(1, -1);
   int32_t *out = moonbit_make_int32_array_raw(used);
   if (used)
     memcpy(out, spans, sizeof(int32_t) * used);
+  return out;
+}
+int32_t *speech_detect(Engine *e, float *pcm) {
+  int32_t *spans = NULL;
+  int used = scan(e, pcm, Moonbit_array_length(pcm), &spans);
+  int32_t *out = copy_spans(spans, used);
   free(spans);
   return out;
-fail:
-  free(spans);
-  return moonbit_make_int32_array(1, -1);
 }
 
-int32_t speech_decode(Engine *e, float *pcm, int32_t a, int32_t b,
-                      int32_t extra, const char *hints) {
+static int decode_range(Engine *e, float *pcm, int len, int a, int b, int extra,
+                        const char *hints) {
   clear_result(e);
-  if (a < 0 || b <= a || b > Moonbit_array_length(pcm) ||
-      b - a > INT32_MAX - extra)
+  if (a < 0 || b <= a || b > len || b - a > INT32_MAX - extra)
     return -1;
   int n = (b - a < 24000 ? 24000 : b - a) + extra;
   float *buf = calloc(n, sizeof(float));
@@ -208,6 +231,11 @@ int32_t speech_decode(Engine *e, float *pcm, int32_t a, int32_t b,
   if (!e->result || !e->result->text)
     return -1;
   return e->result->tokens_arr ? e->result->count : 0;
+}
+
+int32_t speech_decode(Engine *e, float *pcm, int32_t a, int32_t b,
+                      int32_t extra, const char *hints) {
+  return decode_range(e, pcm, Moonbit_array_length(pcm), a, b, extra, hints);
 }
 
 moonbit_bytes_t speech_text(Engine *e, int32_t i) {
@@ -240,4 +268,13 @@ moonbit_bytes_t speech_table(const char *folder) {
   }
   fclose(f);
   return out;
+}
+
+#include "worker.h"
+int32_t speech_probe(const char *lib) {
+  Engine local;
+  initialize(&local, lib, NULL, NULL, 0, 0);
+  int ok = !local.error;
+  speech_close(&local);
+  return ok;
 }

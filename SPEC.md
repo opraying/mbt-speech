@@ -4,7 +4,7 @@ Draft for discussion · v0.1
 
 ## Implementation status
 
-The [native example](examples/transcribe/README.md) exercises local WAV and PCM inference, optional detection, sample marks, structured token output and opt-in Parakeet hints. Sendpoint still has its own implementation. The live session, migration and broader performance checks below remain planned.
+The [native example](examples/transcribe/README.md) covers file inference and vocabulary hints. The [macOS session](SpeechMacOS/README.md) adds capture, cache management, model loading, cancellation and background decoding. Final results preserve user part boundaries. Incremental results during capture and live vocabulary boosting remain future work.
 
 ## First consumer contract
 

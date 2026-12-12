@@ -19,7 +19,7 @@ For independent setup use the [sherpa-onnx 2.0.4 shared libraries](https://githu
 - Use a dash in place of the Silero file to disable detection. The level gate still runs. Supply Silero for long takes as chunks need detected gaps. Without usable gaps a long input can decode in one piece.
 - Add integer sample marks after the filename. A mark at two seconds is 32000. For Sendpoint's 20 ms frame counts multiply by 320. Marks and timestamps include any pre-roll already in the buffer.
 - Set `SPEECH_HINTS=Sendpoint,MoonBit` for the example's optional four-path beam search at 1.5. Otherwise it uses greedy decoding. The vocabulary experiment is specific to the Parakeet export. Use single ASCII identifiers up to 128 characters. Unsupported hints fail explicitly.
-- The alternative `qwen3` uses the conv_frontend, tokenizer and INT8 encoder and decoder layout. Its model loading and inference still need a real fixture. Its pause policy has pure tests.
+- The alternative `qwen3` uses the conv_frontend, tokenizer and INT8 encoder and decoder layout. The macOS session has an optional bilingual fixture test for this export.
 
 ## Embedding in a host
 

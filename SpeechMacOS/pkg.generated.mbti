@@ -1,0 +1,51 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/speech/SpeechMacOS"
+
+import {
+  "opraying/speech/SpeechCore",
+}
+
+// Values
+pub fn default_model() -> @SpeechCore.VoiceModel
+
+pub fn frames() -> Int32
+
+pub fn level() -> Double
+
+// Errors
+
+// Types and methods
+pub(all) struct Cache {
+  root : String
+  library : String
+}
+pub fn Cache::ready(Self, @SpeechCore.VoiceModel) -> Bool
+
+pub(all) enum Event {
+  Preparing
+  Downloading(Int32)
+  Ready
+  Unavailable(String)
+  Final(Int32, @SpeechCore.Transcript)
+  MicFailed(Int32)
+  DecodeFailed(Int32)
+}
+
+pub struct Session {
+  // private fields
+}
+pub fn Session::cancel(Self) -> Unit
+pub fn Session::close(Self) -> Unit
+pub fn Session::finish(Self, Int32, marks? : ArrayView[Int32]) -> Unit
+pub fn Session::pending(Self) -> Bool
+pub fn Session::poll(Self) -> Event?
+pub fn Session::prepare(Self, Cache, @SpeechCore.VoiceModel, microphone? : Bool, download? : Bool) -> Unit
+pub fn Session::set_warm(Self, Bool) -> Unit
+pub fn Session::shared() -> Self
+pub fn Session::start(Self, Int32) -> Unit
+pub fn Session::submit(Self, Int32, FixedArray[Float], marks? : ArrayView[Int32]) -> Unit
+pub fn Session::transcribe_file(Self, Cache, @SpeechCore.VoiceModel, String, marks? : ArrayView[Int32], download? : Bool) -> Result[@SpeechCore.Transcript, String]
+
+// Type aliases
+
+// Traits

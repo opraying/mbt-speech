@@ -130,10 +130,7 @@ pub fn Engine::open(
       }
       return Ok({ handle, policy, pieces, has_vad: vad is Some(_), })
     }
-    1 => LibraryUnavailable
-    2 => VersionMismatch
-    3 => ModelUnavailable
-    _ => DetectorUnavailable
+    code => load_failure(code)
   }
   close_handle(handle)
   Err(failure)
@@ -179,12 +176,7 @@ pub fn Engine::transcribe(
     if pairs.length() % 2 != 0 {
       return Err(DetectionFailed)
     }
-    Some(
-      Array::makei(pairs.length() / 2, i => {
-        start: pairs[2 * i],
-        end: pairs[2 * i + 1],
-      }),
-    )
+    Some(unpack_spans(pairs))
   }
   guard @detect.plan(
       pcm.length(),
@@ -215,20 +207,9 @@ pub fn Engine::transcribe(
       if count < 0 {
         return Err(DecodeFailed)
       }
-      let raw = @utf8.decode_lossy(text(h, -1)[:])
-      let tokens = Array::makei(count, fn(i) {
-        let offset = timestamp(h, i)
-        let start_seconds = if offset >= 0.0 && offset.is_finite() {
-          Some(span.start.to_double() / 16000.0 + offset)
-        } else {
-          None
-        }
-        @core.Token::{
-          piece: @utf8.decode_lossy(text(h, i)[:]),
-          start_seconds,
-        }
-      })
-      segments.push(@core.Segment::{ span, raw, tokens, })
+      segments.push(
+        segment(span, count, fn(j) { text(h, j) }, fn(j) { timestamp(h, j) }),
+      )
     }
     parts.push(@core.Part::{ span: part.span, segments, })
   }
@@ -255,3 +236,55 @@ pub fn Engine::transcribe_wav(
   }
   self.transcribe(samples, marks~, hints~)
 }
+
+///|
+fn load_failure(code : Int32) -> Failure {
+  match code {
+    1 => LibraryUnavailable
+    2 => VersionMismatch
+    3 => ModelUnavailable
+    4 => DetectorUnavailable
+    _ => Closed
+  }
+}
+
+///|
+fn unpack_spans(pairs : FixedArray[Int32]) -> Array[@detect.Span] {
+  Array::makei(pairs.length() / 2, i => {
+    start: pairs[2 * i],
+    end: pairs[2 * i + 1],
+  })
+}
+
+///|
+fn segment(
+  span : @detect.Span,
+  count : Int32,
+  read : (Int32) -> Bytes,
+  time : (Int32) -> Double,
+) -> @core.Segment {
+  let raw = @utf8.decode_lossy(read(-1)[:])
+  let tokens = Array::makei(count, fn(i) {
+    let offset = time(i)
+    let start_seconds = if offset >= 0.0 && offset.is_finite() {
+      Some(span.start.to_double() / 16000.0 + offset)
+    } else {
+      None
+    }
+    @core.Token::{ piece: @utf8.decode_lossy(read(i)[:]), start_seconds, }
+  })
+  { span, raw, tokens, }
+}
+
+///|
+/// Check all required dynamic symbols and the ABI version without opening a model.
+pub fn available(library : String) -> Bool {
+  if library.is_empty() || library.contains("\u{00}") {
+    return false
+  }
+  probe(cstr(library)) != 0
+}
+
+///|
+#borrow(lib)
+extern "C" fn probe(lib : Bytes) -> Int32 = "speech_probe"
