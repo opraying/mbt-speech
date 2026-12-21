@@ -6,6 +6,8 @@ import {
   "opraying/speech/SpeechSherpa" @asr,
 }
 
+pkgtype(kind: "library")
+
 supported_targets = "native"
 
 options(
