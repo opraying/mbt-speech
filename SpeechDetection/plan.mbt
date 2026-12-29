@@ -92,12 +92,12 @@ fn snap(mark : Int32, length : Int32, speech : ArrayView[Span]) -> Int32 {
     return mark
   }
   let mut at = mark
-  let mut least = length
+  let mut least : Int64 = length.to_int64()
   for i in 0..<=speech.length() {
     let a = if i == 0 { 0 } else { speech[i - 1].end }
     let b = if i == speech.length() { length } else { speech[i].start }
     let distance = (a - mark).max(mark - b).max(0)
-    let cost = distance - (b - a).min(pause_credit)
+    let cost = distance.to_int64() - (b - a).min(pause_credit).to_int64()
     if cost < least {
       least = cost
       at = a + (b - a) / 2
