@@ -79,3 +79,36 @@ test "no detector, silence and malformed spans" {
     is None,
   )
 }
+
+///|
+test "a mark cuts at the pause nearest to it" {
+  // Three sentences with 0.8 s and 0.4 s between them.
+  let speech : Array[@SpeechDetection.Span] = [
+    { start: 1600, end: 32000, },
+    { start: 44800, end: 68800, },
+    { start: 75200, end: 100000, },
+  ]
+  let cut = mark => {
+    @SpeechDetection.plan(112000, Loud, Some(speech[:]), [mark], Parakeet).unwrap()[0].span.end
+  }
+  // While the second sentence ends: it stays before the cut, though the pause
+  // before it is longer.
+  assert_eq(cut(65000), 72000)
+  // Just after the third began: it goes after the cut.
+  assert_eq(cut(80000), 72000)
+  assert_eq(cut(40000), 38400)
+  // A breath inside a sentence loses to a real pause a little further off.
+  let breath : Array[@SpeechDetection.Span] = [
+    { start: 0, end: 30000, },
+    { start: 31600, end: 36000, },
+    { start: 46000, end: 60000, },
+  ]
+  let parts = @SpeechDetection.plan(
+    60000,
+    Loud,
+    Some(breath[:]),
+    [32000],
+    Parakeet,
+  ).unwrap()
+  assert_eq(parts[0].span.end, 41000)
+}

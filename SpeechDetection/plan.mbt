@@ -79,28 +79,28 @@ pub struct Part {
 }
 
 ///|
+/// Credit a pause gets for its length, up to 0.4 s of it.
+let pause_credit : Int32 = 6400
+
+///|
+/// Where to cut for a mark: the pause nearest to it, before or after, with a
+/// longer one winning over a slightly nearer short one. People mark while they
+/// finish a sentence or as they start the next, so the nearest pause is the one
+/// between the two. A cut never lands in speech.
 fn snap(mark : Int32, length : Int32, speech : ArrayView[Span]) -> Int32 {
   if speech.is_empty() {
     return mark
   }
-  let mut best = -1
-  let mut distance = length
   let mut at = mark
-  let high = mark + (length - mark).min(16000)
+  let mut least = length
   for i in 0..<=speech.length() {
     let a = if i == 0 { 0 } else { speech[i - 1].end }
     let b = if i == speech.length() { length } else { speech[i].start }
-    let mid = a + (b - a) / 2
-    let d = (a - mark).max(mark - b).max(0)
-    if d == 0 && b - a >= 4800 {
-      return mid
-    }
-    if a < high && b > (mark - 32000).max(0) && b - a > best {
-      best = b - a
-      at = mid
-    } else if best < 0 && d < distance {
-      distance = d
-      at = mid
+    let distance = (a - mark).max(mark - b).max(0)
+    let cost = distance - (b - a).min(pause_credit)
+    if cost < least {
+      least = cost
+      at = a + (b - a) / 2
     }
   }
   at
